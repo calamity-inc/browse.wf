@@ -2,7 +2,6 @@
 
 window.arbyTiers = {
 ClanNode0: "C",
-ClanNode15: "D",
 ClanNode18: "B",
 ClanNode2: "B",
 ClanNode22: "A",
