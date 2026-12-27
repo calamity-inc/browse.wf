@@ -601,10 +601,10 @@ async function updateAlerts() {
                     span.className = "d-block";
                     {
                         const b = document.createElement("b");
-                        b.textContent = toTitleCase(dict[ExportMissionTypes[alert.MissionInfo.missionType].name]) + " - " + dict[ExportFactions[alert.MissionInfo.faction].name];
+                        b.textContent = (toTitleCase(dict[ExportMissionTypes[alert.MissionInfo.missionType]?.name] ?? "") || alert.MissionInfo.missionType) + " - " + (dict[ExportFactions[alert.MissionInfo.faction]?.name] ?? alert.MissionInfo.faction);
                         span.appendChild(b);
                     }
-                    span.innerHTML += " (" + alert.MissionInfo.minEnemyLevel + "-" + alert.MissionInfo.maxEnemyLevel + ") @ " + dict[ExportRegions[alert.MissionInfo.location].name] + ", " + dict[ExportRegions[alert.MissionInfo.location].systemName] + " ";
+                    span.innerHTML += " (" + alert.MissionInfo.minEnemyLevel + "-" + alert.MissionInfo.maxEnemyLevel + ") @ " + (dict[ExportRegions[alert.MissionInfo.location]?.name] ?? alert.MissionInfo.location) + (ExportRegions[alert.MissionInfo.location] ? ", " + dict[ExportRegions[alert.MissionInfo.location].systemName] : "") + " ";
                     span.appendChild(createExpiryBadge(alert.Expiry.$date.$numberLong));
                     setWorldStateExpiry(parseInt(alert.Expiry.$date.$numberLong));
                     span.innerHTML += " ";
@@ -769,7 +769,7 @@ const item_data_promises = {};
 function getItemDataPromise(uniqueName) {
     uniqueName = uniqueName.split("/Lotus/StoreItems/").join("/Lotus/");
     if (!item_data_promises[uniqueName]) {
-        item_data_promises[uniqueName] = fetch("https://browse.wf" + uniqueName).then(res => res.json());
+        item_data_promises[uniqueName] = fetch("https://browse.wf" + uniqueName).then(res => res.ok ? res.json() : { name: uniqueName.split("/").pop() });
     }
     return item_data_promises[uniqueName];
 }
@@ -957,17 +957,17 @@ async function updateFissures() {
             const node = ExportRegions[fissure.Node];
             {
                 const b = document.createElement("b");
-                b.textContent = toTitleCase(dict[node.missionName]);
+                b.textContent = node ? toTitleCase(dict[node.missionName]) : fissure.Node;
                 td.appendChild(b);
             }
             {
                 const span = document.createElement("span");
                 const baselvl = fissure.Hard ? 100 : 0;
-                span.textContent = " (" + (node.minEnemyLevel + baselvl) + "-" + (node.maxEnemyLevel + baselvl) + ")";
-                if (node.systemIndex != 21) {
+                span.textContent = node ? " (" + (node.minEnemyLevel + baselvl) + "-" + (node.maxEnemyLevel + baselvl) + ")" : "";
+                if (node && node.systemIndex != 21) {
                     span.textContent += " - " + dict[ExportFactions[node.faction].name];
                 }
-                if (fissure.Category != "rj-fissures") {
+                if (node && fissure.Category != "rj-fissures") {
                     span.textContent += " @ " + dict[node.name] + ", " + dict[node.systemName];
                 }
                 span.textContent += " ";
@@ -1053,8 +1053,8 @@ async function updateConquests() {
                     const fv = conquestVariableTagToLoc(tag);
                     const td = document.createElement("td");
                     const abbr = document.createElement("abbr");
-                    abbr.textContent = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv];
-                    let desc = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv + "_Desc"].replaceAll(/<[^>]+>/g, "");
+                    abbr.textContent = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv] ?? fv;
+                    let desc = (osdict["/Lotus/Language/Conquest/PersonalMod_" + fv + "_Desc"] ?? "").replaceAll(/<[^>]+>/g, "");
                     if (fv == "ShieldDelay") {
                         desc = desc.split("|val|").join("500");
                     }
@@ -1107,8 +1107,8 @@ async function updateConquests() {
                     const fv = conquestVariableTagToLoc(tag);
                     const td = document.createElement("td");
                     const abbr = document.createElement("abbr");
-                    abbr.textContent = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv];
-                    let desc = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv + "_Desc"].replaceAll(/<[^>]+>/g, "");
+                    abbr.textContent = osdict["/Lotus/Language/Conquest/PersonalMod_" + fv] ?? fv;
+                    let desc = (osdict["/Lotus/Language/Conquest/PersonalMod_" + fv + "_Desc"] ?? "").replaceAll(/<[^>]+>/g, "");
                     if (fv == "ShieldDelay") {
                         desc = desc.split("|val|").join("500");
                     }
